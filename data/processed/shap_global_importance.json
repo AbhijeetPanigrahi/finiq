@@ -1,0 +1,102 @@
+[
+  {
+    "feature": "C13",
+    "mean_abs_shap": 0.2958043773194026
+  },
+  {
+    "feature": "txn_day",
+    "mean_abs_shap": 0.26039324739462705
+  },
+  {
+    "feature": "card6",
+    "mean_abs_shap": 0.2048619277527097
+  },
+  {
+    "feature": "C14",
+    "mean_abs_shap": 0.20447398542105455
+  },
+  {
+    "feature": "V91",
+    "mean_abs_shap": 0.19387138710828455
+  },
+  {
+    "feature": "C11",
+    "mean_abs_shap": 0.19235190466706018
+  },
+  {
+    "feature": "card1",
+    "mean_abs_shap": 0.18380506468255692
+  },
+  {
+    "feature": "TransactionAmt",
+    "mean_abs_shap": 0.16146354096363227
+  },
+  {
+    "feature": "V317",
+    "mean_abs_shap": 0.15607797909036233
+  },
+  {
+    "feature": "V258",
+    "mean_abs_shap": 0.15526240410899672
+  },
+  {
+    "feature": "C8",
+    "mean_abs_shap": 0.14775453604000527
+  },
+  {
+    "feature": "C1",
+    "mean_abs_shap": 0.13789660986202265
+  },
+  {
+    "feature": "V294",
+    "mean_abs_shap": 0.11753160142304175
+  },
+  {
+    "feature": "D2",
+    "mean_abs_shap": 0.11028989303686512
+  },
+  {
+    "feature": "amt_decimal",
+    "mean_abs_shap": 0.10553633534041168
+  },
+  {
+    "feature": "txn_hour",
+    "mean_abs_shap": 0.08793100343575792
+  },
+  {
+    "feature": "D15",
+    "mean_abs_shap": 0.08589905533582234
+  },
+  {
+    "feature": "D4",
+    "mean_abs_shap": 0.08043268230161345
+  },
+  {
+    "feature": "M5",
+    "mean_abs_shap": 0.07529379662508215
+  },
+  {
+    "feature": "card2",
+    "mean_abs_shap": 0.07485109915891687
+  },
+  {
+    "feature": "M4",
+    "mean_abs_shap": 0.07108010928252718
+  },
+  {
+    "feature": "V70",
+    "mean_abs_shap": 0.06894935937287663
+  },
+  {
+    "feature": "C4",
+    "mean_abs_shap": 0.06340840175357958
+  },
+  {
+    "feature": "C2",
+    "mean_abs_shap": 0.063323285772115
+  },
+  {
+    "feature": "card_txn_count_train",
+    "mean_abs_shap": 0.06259996238969977
+  }
+]

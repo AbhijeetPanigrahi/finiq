@@ -1,0 +1,28 @@
+{
+  "total_nodes": 56910,
+  "total_edges": 158392,
+  "node_types": {
+    "transaction": 50000,
+    "card": 5909,
+    "addr": 136,
+    "p_email": 58,
+    "r_email": 57,
+    "device": 750
+  },
+  "max_component_hub_degree": 200,
+  "num_filtered_components": 17424,
+  "largest_component_txns": 24433,
+  "top_10_component_sizes": [
+    24433,
+    109,
+    72,
+    62,
+    60,
+    60,
+    58,
+    56,
+    50,
+    45
+  ],
+  "pct_txns_in_multi_txn_component": 0.69126
+}

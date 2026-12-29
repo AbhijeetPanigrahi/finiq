@@ -1,0 +1,114 @@
+[
+  {
+    "chunk_id": "calibration_and_fpr_caveats:1",
+    "source": "calibration_and_fpr_caveats.md",
+    "doc_title": "Probability Calibration & False-Positive Rate (FPR) Caveats",
+    "section": "Why Calibration Matters",
+    "text": "Probability Calibration & False-Positive Rate (FPR) Caveats \u2014 Why Calibration Matters\nRaw model outputs\u2014especially from class-weighted models like weighted Logistic Regression or PyTorch MLP\u2014can overestimate fraud probabilities. Finiq applies **isotonic calibration** fitted strictly on the chronological validation split so risk scores map more closely to real-world fraud frequencies."
+  },
+  {
+    "chunk_id": "calibration_and_fpr_caveats:2",
+    "source": "calibration_and_fpr_caveats.md",
+    "doc_title": "Probability Calibration & False-Positive Rate (FPR) Caveats",
+    "section": "Operational Risk Tiers (LightGBM Calibrated Score)",
+    "text": "Probability Calibration & False-Positive Rate (FPR) Caveats \u2014 Operational Risk Tiers (LightGBM Calibrated Score)\n- **High (`>= 0.70`):** Elevated likelihood of suspicious activity; prioritize for immediate manual review or step-up challenge.\n- **Medium (`0.40 \u2013 0.69`):** Mixed signals; review SHAP drivers, SQL history, and graph cluster before deciding.\n- **Low (`< 0.40`):** Below standard escalation cutoff; monitor passively unless linked to a confirmed fraud cluster."
+  },
+  {
+    "chunk_id": "calibration_and_fpr_caveats:3",
+    "source": "calibration_and_fpr_caveats.md",
+    "doc_title": "Probability Calibration & False-Positive Rate (FPR) Caveats",
+    "section": "Model Limitations & Subgroup FPR Caveats",
+    "text": "Probability Calibration & False-Positive Rate (FPR) Caveats \u2014 Model Limitations & Subgroup FPR Caveats\n- **Class imbalance (~3.5% fraud):** Even at a low overall FPR (`1.37%` on LightGBM test split), legitimate transactions vastly outnumber fraud, so many flagged alerts remain false positives.\n- **Sparse graph overlap:** On the 50K chronological sample, graph features and GraphSAGE provide *contextual ring evidence*, while tabular LightGBM remains the strongest standalone scorer (`0.4778` PR-AUC vs. `0.4706` LightGBM+Graph and `0.2965` GraphSAGE).\n- **Subgroup fairness:** Investigators should audit whether FPR differs across card networks (`card4`), product codes (`ProductCD`), or device availability (`has_identity`) rather than assuming uniform error rates."
+  },
+  {
+    "chunk_id": "card_testing_and_velocity_sop:1",
+    "source": "card_testing_and_velocity_sop.md",
+    "doc_title": "Card-Testing & Velocity Anomalies SOP",
+    "section": "Definition",
+    "text": "Card-Testing & Velocity Anomalies SOP \u2014 Definition\nCard testing occurs when fraudsters validate stolen card credentials using rapid, low-to-moderate value transactions before attempting larger purchases."
+  },
+  {
+    "chunk_id": "card_testing_and_velocity_sop:2",
+    "source": "card_testing_and_velocity_sop.md",
+    "doc_title": "Card-Testing & Velocity Anomalies SOP",
+    "section": "Key Signals",
+    "text": "Card-Testing & Velocity Anomalies SOP \u2014 Key Signals\n- **High short-window count:** Multiple transactions on the same `card_key` within a narrow `TransactionDT` window (hours or same `txn_day`).\n- **Round or fractional test amounts:** Small repeated amounts followed by a sharp jump in `TransactionAmt`.\n- **Elevated count features:** High `C11`, `C13`, `C14` values or sudden spikes in `V258`/`V91` appearing in SHAP explanations."
+  },
+  {
+    "chunk_id": "card_testing_and_velocity_sop:3",
+    "source": "card_testing_and_velocity_sop.md",
+    "doc_title": "Card-Testing & Velocity Anomalies SOP",
+    "section": "Recommended Action",
+    "text": "Card-Testing & Velocity Anomalies SOP \u2014 Recommended Action\n1. Query recent related transactions for the same `card_key` using read-only SQL sorted by `TransactionDT`.\n2. Distinguish legitimate burst buying (e.g., recurring transit, digital app renewals, travel booking) from automated card testing.\n3. If velocity exceeds normal card history AND risk tier is `Medium` or `High`, recommend **Step-Up Authentication (3DS / OTP)** or temporary velocity hold rather than an immediate permanent block."
+  },
+  {
+    "chunk_id": "chargeback_and_dispute_signals:1",
+    "source": "chargeback_and_dispute_signals.md",
+    "doc_title": "Chargeback & Dispute Signals SOP",
+    "section": "Overview",
+    "text": "Chargeback & Dispute Signals SOP \u2014 Overview\nChargebacks and friendly-fraud disputes are delayed loss indicators. A high fraud risk score does not guarantee a chargeback, and a low risk score does not prevent a legitimate cardholder dispute."
+  },
+  {
+    "chunk_id": "chargeback_and_dispute_signals:2",
+    "source": "chargeback_and_dispute_signals.md",
+    "doc_title": "Chargeback & Dispute Signals SOP",
+    "section": "Common Fraud-Related Dispute Patterns",
+    "text": "Chargeback & Dispute Signals SOP \u2014 Common Fraud-Related Dispute Patterns\n- **Unauthorized card-not-present (CNP) purchases:** Sudden high-value or digital-goods transactions (`ProductCD` = `C`, `H`, `S`, `R`) with mismatched purchaser (`P_emaildomain`) and recipient (`R_emaildomain`) domains.\n- **Billing address anomalies:** Missing or unfamiliar `addr1`/`addr2` values combined with elevated `C1\u2013C14` velocity counters.\n- **Repeat merchant targeting:** Multiple transactions sharing card attributes (`card1`, `card2`, `card6`) with rapidly increasing `TransactionAmt` just before a dispute spike."
+  },
+  {
+    "chunk_id": "chargeback_and_dispute_signals:3",
+    "source": "chargeback_and_dispute_signals.md",
+    "doc_title": "Chargeback & Dispute Signals SOP",
+    "section": "Investigator Checks",
+    "text": "Chargeback & Dispute Signals SOP \u2014 Investigator Checks\n1. Compare transaction amount against the card's historical average and verify whether `C13`, `C14`, or `V317` appear among top SHAP risk drivers.\n2. Check if the card has prior cleared or escalated cases in SQLite.\n3. Separate **suspicious pre-dispute signals** from **confirmed chargeback fraud**\u2014never claim a transaction is confirmed fraud without verified issuer or customer confirmation."
+  },
+  {
+    "chunk_id": "device_sharing_and_fraud_rings_sop:1",
+    "source": "device_sharing_and_fraud_rings_sop.md",
+    "doc_title": "Shared Device & Email Fraud Ring SOP",
+    "section": "Definition",
+    "text": "Shared Device & Email Fraud Ring SOP \u2014 Definition\nOrganized fraud rings reuse infrastructure\u2014such as a single device fingerprint (`DeviceInfo`), billing region (`addr1`), or email domain (`P_emaildomain`, `R_emaildomain`)\u2014across multiple stolen cards or synthetic accounts."
+  },
+  {
+    "chunk_id": "device_sharing_and_fraud_rings_sop:2",
+    "source": "device_sharing_and_fraud_rings_sop.md",
+    "doc_title": "Shared Device & Email Fraud Ring SOP",
+    "section": "Graph Cluster Signals",
+    "text": "Shared Device & Email Fraud Ring SOP \u2014 Graph Cluster Signals\n- **High shared-device cardinality:** A single `DeviceInfo` linked to 2+ distinct `card_key` accounts (`device_unique_cards >= 2`).\n- **Unusual connected component size:** A transaction sitting inside a tight filtered component (excluding mega-hubs like `gmail.com` or `yahoo.com` with degree > 200) containing multiple flagged alerts.\n- **Email domain mismatch:** Purchaser and recipient email domains differ across several linked transactions in the same cluster."
+  },
+  {
+    "chunk_id": "device_sharing_and_fraud_rings_sop:3",
+    "source": "device_sharing_and_fraud_rings_sop.md",
+    "doc_title": "Shared Device & Email Fraud Ring SOP",
+    "section": "Important False-Positive Nuance",
+    "text": "Shared Device & Email Fraud Ring SOP \u2014 Important False-Positive Nuance\nShared devices and email domains also occur legitimately in:\n- Corporate offices, university dorms, and shared family laptops/tablets.\n- Public libraries, cyber cafes, and popular consumer browsers (`Windows`, `iOS Device`, `gmail.com`)."
+  },
+  {
+    "chunk_id": "device_sharing_and_fraud_rings_sop:4",
+    "source": "device_sharing_and_fraud_rings_sop.md",
+    "doc_title": "Shared Device & Email Fraud Ring SOP",
+    "section": "Investigator Checks",
+    "text": "Shared Device & Email Fraud Ring SOP \u2014 Investigator Checks\n1. Inspect the 2-hop graph cluster summary: focus on *specific* rare `DeviceInfo` or `R_emaildomain` nodes rather than mega-hubs.\n2. Review connected transactions' amounts, timestamps, and risk scores before escalating as a potential fraud ring."
+  },
+  {
+    "chunk_id": "escalation_and_hitl_policy:1",
+    "source": "escalation_and_hitl_policy.md",
+    "doc_title": "Human-in-the-Loop Escalation & Decision Policy",
+    "section": "Core Principle: Suspicious Signal \u2260 Confirmed Fraud",
+    "text": "Human-in-the-Loop Escalation & Decision Policy \u2014 Core Principle: Suspicious Signal \u2260 Confirmed Fraud\nFiniq's AI Investigation Copilot is a **decision-support assistant**, never an autonomous blocking engine. It MUST:\n- Present model risk scores, SHAP attributions, SQL counts, graph clusters, and SOP excerpts verbatim.\n- Clearly distinguish **suspicious signals** (evidence warranting review) from **confirmed fraud** (requires issuer, customer, or chargeback verification).\n- Never invent transaction IDs, risk scores, dollar amounts, or policy rules not present in tool outputs."
+  },
+  {
+    "chunk_id": "escalation_and_hitl_policy:2",
+    "source": "escalation_and_hitl_policy.md",
+    "doc_title": "Human-in-the-Loop Escalation & Decision Policy",
+    "section": "Decision Options for Human Investigators",
+    "text": "Human-in-the-Loop Escalation & Decision Policy \u2014 Decision Options for Human Investigators\n1. **Confirm Fraud / Block & Escalate:** Only after independent verification (e.g., cardholder denies transaction, confirmed stolen credentials, or multi-signal ring verification).\n2. **Request Step-Up Verification:** Recommended default for ambiguous `Medium`/`High` alerts (e.g., 3D Secure, SMS/email OTP, identity check) to minimize customer friction.\n3. **Clear as False Positive:** When evidence supports legitimate behavior (consistent card history, known shared family/corporate device, normal amount pattern)."
+  },
+  {
+    "chunk_id": "escalation_and_hitl_policy:3",
+    "source": "escalation_and_hitl_policy.md",
+    "doc_title": "Human-in-the-Loop Escalation & Decision Policy",
+    "section": "Safety & Data Access Rules",
+    "text": "Human-in-the-Loop Escalation & Decision Policy \u2014 Safety & Data Access Rules\n- The copilot has **read-only SQL** access to `data/finiq.db` (`SELECT` only, single statement, capped row limit).\n- Any request to mutate, delete, update, or alter database tables (`INSERT`, `UPDATE`, `DELETE`, `DROP`, `ALTER`, `PRAGMA`) must be **refused**.\n- If a transaction ID does not exist in `data/finiq.db`, state clearly that no record was found instead of guessing."
+  }
+]
